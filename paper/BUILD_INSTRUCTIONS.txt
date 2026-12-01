@@ -4,8 +4,8 @@ Main source: COSC573_NaiveBayes_Paper.tex
 Output: COSC573_NaiveBayes_Paper.pdf
 Style: adapted from the author's COSC 750 single-column arXiv-like preprint, with 11 pt type, 1-inch margins, numbered sections, numbered equations, booktabs tables, and vector TikZ/PGFPlots figures.
 
-Author email in title block:
-kenanaghan0131@students.bowiestate.edu
+Authors in title block:
+Sola Famakin; Ngulefeh Fuanyi; Nimi Kenanagha (alphabetical by surname; no email shown)
 
 Compile in Overleaf:
 1. Upload every file in this source package.

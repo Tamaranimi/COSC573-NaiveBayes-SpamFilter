@@ -4,7 +4,7 @@ This folder holds the final eight-page, single-column LaTeX research paper and t
 
 ## Files
 
-- `COSC573_NaiveBayes_Paper.tex` — editable manuscript source; email `kenanaghan0131@students.bowiestate.edu`.
+- `COSC573_NaiveBayes_Paper.tex` — editable manuscript source; authors listed alphabetically by surname.
 - `COSC573_NaiveBayes_Paper.pdf` — compiled eight-page paper.
 - `classifications.csv`, `word_probabilities.csv` — original recorded model outputs.
 - `regenerate_assets.py` — rebuilds the *five* derived CSV tables/plots below.
