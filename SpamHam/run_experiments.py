@@ -36,9 +36,12 @@ rows = []
 for ident, filename, words, expected, group in CASES:
     if filename:
         words = (ROOT / filename).read_text(encoding='utf-8').split()
-    p = classifier.evaluate(words)
+    detail = classifier.evaluate_details(words)
+    p = detail['spam_probability']
     rows.append({
         'case': ident, 'group': group, 'tokens': len(words),
+        'recognized_tokens': detail['recognized_tokens'],
+        'log_odds_spam_vs_ham': repr(detail['log_odds_spam_vs_ham']),
         'spam_probability': repr(p), 'predicted_label': prediction(p),
         'expected_label_if_provided': expected or '',
         'correct_if_labeled': (str(prediction(p) == expected) if expected else '')
@@ -65,6 +68,7 @@ with (OUT / 'word_probabilities.csv').open('w',newline='',encoding='utf-8') as f
 summary = f'''# Reproducible experiment results\n\nRun `python run_experiments.py` from the SpamHam project directory.\n\n- Spam vocabulary: {len(classifier.spam):,} words; total occurrences: {total_spam:,}.\n- Ham vocabulary: {len(classifier.ham):,} words; total occurrences: {total_ham:,}.\n- Used prior: P(spam)=P(ham)=0.5.\n- Probability floor: {SMALL_NUMBER}.\n- Decision rule: spam if P(spam | message) > 0.5; ham if lower; tie at 0.5.\n\n## Test outcomes\n\n| Case | Words | P(spam | message) | Predicted |\n|---|---:|---:|---|\n'''
 for r in rows:
     summary += f"| {r['case']} | {r['tokens']} | {r['spam_probability']} | {r['predicted_label']} |\n"
-summary += '''\n**Interpretation:** Only the instructor's two sample messages have provided class labels.\nThe other entries are controlled diagnostics, not a held-out test set or evidence of overall model accuracy.\nA `1.0` posterior may reflect floating-point rounding and should not be described as logical certainty.\nWord likelihood estimates in `word_probabilities.csv` include both raw frequencies and the floored likelihood actually used by the classifier.\nBecause the fixed floor is applied to every very rare/missing word, these floored likelihoods do not necessarily sum to one.\nThe original whitespace tokenization is case- and punctuation-sensitive.\n'''
+summary += '''\n**Interpretation:** Only the instructor's two sample messages have provided class labels.\nThe other entries are controlled diagnostics, not a held-out test set or evidence of overall model accuracy.\nA `1.0` posterior may reflect floating-point rounding and should not be described as logical certainty.\nWord likelihood estimates in `word_probabilities.csv` include both raw frequencies and the floored likelihood actually used by the classifier.\nBecause the fixed floor is applied to every very rare/missing word, these floored likelihoods do not necessarily sum to one.\nInputs are now lowercased and stripped of punctuation to match the supplied count-file vocabulary.
+Tokens absent from both training dictionaries are ignored; this is particularly important when comparing add-one smoothing.\n'''
 (OUT / 'RESULTS.md').write_text(summary,encoding='utf-8')
 print(summary)

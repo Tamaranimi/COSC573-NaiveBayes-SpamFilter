@@ -6,7 +6,7 @@ This folder holds the final eight-page, single-column LaTeX research paper and t
 
 - `COSC573_NaiveBayes_Paper.tex` — editable manuscript source; authors listed alphabetically by surname.
 - `COSC573_NaiveBayes_Paper.pdf` — compiled eight-page paper.
-- `classifications.csv`, `word_probabilities.csv` — original recorded model outputs.
+- `classifications.csv`, `word_probabilities.csv` — revised recorded model outputs.
 - `regenerate_assets.py` — rebuilds the *five* derived CSV tables/plots below.
 - `labeled_results.csv`, `diagnostic_results.csv`, `word_ratios.csv` — automatically derived table inputs.
 - `figure_word_posteriors.csv`, `figure_repeat.csv` — automatically derived colored chart inputs.
@@ -19,3 +19,7 @@ This folder holds the final eight-page, single-column LaTeX research paper and t
 4. To rerun the underlying classifier and refresh the raw CSV results, run `python run_experiments.py` from the repository's `SpamHam/` folder, then copy `SpamHam/experiment_results/classifications.csv` and `SpamHam/experiment_results/word_probabilities.csv` into this `paper/` folder, run the regeneration script and recompile the manuscript. The supplied instructor tests can be rerun with `python -m testrunner` from `SpamHam/`.
 
 **Interpretation:** Only two provided emails have ground-truth labels; the remaining eleven cases are diagnostics rather than an independent accuracy benchmark. Regeneration of visual assets from saved CSVs does not demonstrate independent retraining or new model validation.
+
+## December 2026 verification revision
+
+The updated classifier normalizes incoming tokens, ignores words absent from both dictionaries, reports spam-favoring log-odds and recognized-token coverage, and includes an explicitly optional add-one sensitivity comparison. The default classifier retains the assignment epsilon floor (1e-5). The corrected experiments show `Free` and `free!` behave like `free`. The revised charts and paper CSVs were regenerated using the updated classifier.

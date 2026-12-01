@@ -26,4 +26,7 @@ All figures and experimental tables in the paper regenerate from the bundled CSV
 
 The two instructor messages are the only labeled examples. All other experiments are controlled diagnostics, not an accuracy benchmark.
 
+Note: unlike the COSC 750 paper, COSC 573 has no Stage 4 sections or instructor-specific arXiv mandate; this package only matches that visual style.
+
 Note: This package only matches that visual style.
+Revised December 2026: token normalization, unseen-both filtering, log-odds and coverage, and OOV-aware add-one sensitivity are now documented; the original floor remains the default.
