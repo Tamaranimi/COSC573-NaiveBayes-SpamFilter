@@ -1,39 +1,56 @@
-# Naive Bayes SpamHam — Project notes
+# COSC 573 — SpamHam project notes
 
-## How to run
+## Implementation
+
+The implemented model is a two-class multinomial Naive Bayes spam filter in `src/spamham.py`. The instructor-facing `SpamHam.evaluate(words)` method is retained. The finalized implementation includes:
+
+- `normalize_word()` to lowercase input and remove non-alphanumeric characters;
+- filtering of empty tokens and tokens absent from both training dictionaries;
+- fixed likelihood floor `SMALL_NUMBER = 1e-5` as the **default** scoring method;
+- equal priors, `P(spam) = P(ham) = 0.5`, because the supplied corpus gives word counts rather than message-level class frequencies;
+- log-domain score accumulation and a numerically stable conversion to spam posterior;
+- `evaluate_details()` for probabilities, log-odds, token coverage, and an **optional** guarded add-one sensitivity analysis.
+
+Class likelihood for a recognized token under the default method is `max(count(token, class) / total_class_token_occurrences, 1e-5)`. This likelihood flooring is not the same as normalized Laplace smoothing. In the optional add-one comparison, absent-from-both words are excluded before scoring.
+
+## Execution
+
 From this `SpamHam` directory:
 
-```bash
-python3 -m testrunner
-python3 src/main.py
+```powershell
+python src/main.py
+python -m testrunner
+python -m unittest discover -s verification_tests -v
+python run_experiments.py
+python src/live_demo.py
 ```
 
-`src/main.py` prints the posterior probability of spam for `spamesim.txt` and then `hamesim.txt`.
+The demo prompts for custom text. Press Enter on an empty prompt to quit. No non-standard Python package is required for these commands.
 
-## What was changed
-Only the classifier implementation in `src/spamham.py` was edited: `math` was imported and the `evaluate(self, words)` method was implemented. The provided training counts, sample messages, test suite, and entrypoint were preserved.
+## Recorded counts and outcomes
 
-## Method
-- Multinomial Naive Bayes with observed word counts.
-- Per-class word probability: `count(word, class)/sum(all counts in class)`.
-- Equal class priors: `P(spam)=P(ham)=0.5` (class message counts were not provided).
-- Each message token is included, including repeated tokens, matching the supplied `get_words` behavior.
-- Per-class likelihoods below `SMALL_NUMBER = 0.00001` are floored to that constant, as suggested by the exercise. This is probability flooring, not Laplace smoothing.
-- Log probabilities are accumulated and normalized using a numerically stable logistic calculation.
-- `evaluate` returns a floating-point posterior probability of spam in `[0,1]`; a probability above 0.5 is classified as spam.
+| Quantity | Recorded value |
+|---|---:|
+| Spam vocabulary entries | 6,245 |
+| Spam token occurrences | 75,268 |
+| Ham vocabulary entries | 16,207 |
+| Ham token occurrences | 290,673 |
+| Instructor test cases passed | 2 / 2 |
+| Additional regression tests passed | 4 / 4 |
+| Main experiment cases | 13 (2 labeled + 11 controlled diagnostics) |
 
-## Verified on the supplied dataset
-- Spam: 6,245 unique tokens, 75,268 word occurrences.
-- Ham: 16,207 unique tokens, 290,673 word occurrences.
-- `P(free|spam) = 624/75268 = 0.008290...`.
-- `spamesim.txt`: `1.0`, spam.
-- `hamesim.txt`: `3.641589521379177e-46`, ham.
-- Local instructor tests: 2/2 passed with `python3 -m testrunner`.
-- Additional smoke checks: empty input -> 0.5; unknown word -> 0.5; probability stays in valid range for a long repeated unseen-word message.
+The instructor spam example yields a reported `P(spam) = 1.0` (rounded; log-odds about `+59.318`, coverage `75/140`). The instructor ham example yields approximately `3.64e-46` (log-odds about `−104.626`, coverage `125/232`). Empty input and input containing only words outside both dictionaries give an uninformative `0.5` under equal priors.
 
-## Limitations and improvements
-- The supplied training data contains word counts rather than the actual training documents, so real prior class frequencies cannot be estimated directly.
-- The template splits text on whitespace, retaining punctuation and capitalization, which can reduce token matching.
-- Unknown words and small likelihoods share a fixed floor of `1e-5`, a pragmatic approximation rather than a fully smoothed probability distribution.
-- Two instructor test messages demonstrate basic correctness but do not establish generalization accuracy or precision/recall on a held-out labeled dataset.
-- Future improvements could compare Laplace smoothing, normalized tokenization, nonuniform empirically estimated priors, threshold selection, and evaluations on a larger labeled corpus.
+Normalization makes `free`, `Free`, and `free!` equivalent under this tokenizer. An optional guarded add-one calculation on the provided ham example still predicts ham; the comparison is exploratory, not evidence of deployment calibration.
+
+## Data and validation limits
+
+The supplied word-count dictionaries do **not** provide a message-level training set or empirical class prior. Only the two supplied email examples have ground-truth labels. The eleven additional constructed experiment cases and five separately recorded limitation probes should not be used to report held-out accuracy, precision, recall, or F1.
+
+The current cleanup does not parse email structure or model semantics such as negation, ordering, context, adversarial spelling, or concept drift. The default floor produces pragmatic scores, but does not form a fully normalized smoothed token distribution. Tokens unseen in both training dictionaries are ignored, which can limit recognition of novel vocabulary.
+
+## Reproducibility and deliverables
+
+`run_experiments.py` writes the 13-case classification CSV, selected word likelihood CSV, and results summary to `experiment_results/`. The separate five-case limitations artifact is at `../paper/limitation_probes.csv`; it is not generated by the current experiment script. The research paper, its editable source, and the presentation materials are in the repository's `paper/` and `presentation/` directories.
+
+See the [root README](../README.md) for links to all final deliverables.

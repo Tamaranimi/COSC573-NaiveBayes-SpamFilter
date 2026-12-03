@@ -1,41 +1,33 @@
-# COSC 573 research paper and reproducible figures
+# COSC 573 — Research paper
 
-This folder holds the revised nine-page, single-column LaTeX research paper and the saved numerical data used in its experimental figures and tables. The paper uses numbered equations, colored vector TikZ/PGFPlots figures, and booktabs/PGFPlotstable tables. Page numbers are shown as `1, 2, ...`.
+This folder contains the **nine-page** research paper, its editable LaTeX source, recorded numerical inputs, and a small asset-preparation script.
 
-## Files
+## Main files
 
-- `COSC573_NaiveBayes_Paper.tex` — editable manuscript source; authors listed alphabetically by surname.
-- `COSC573_NaiveBayes_Paper.pdf` — compiled nine-page paper.
-- `classifications.csv`, `word_probabilities.csv` — revised recorded model outputs.
-- `regenerate_assets.py` — rebuilds the *five* derived CSV tables/plots below.
-- `labeled_results.csv`, `diagnostic_results.csv`, `word_ratios.csv` — automatically derived table inputs.
-- `figure_word_posteriors.csv`, `figure_repeat.csv` — automatically derived colored chart inputs.
+- `COSC573_NaiveBayes_Paper.pdf` — submitted paper.
+- `COSC573_NaiveBayes_Paper.tex` — editable manuscript (11-point, single column, numbered equations; retains the intentional **Preprint** running header).
+- `classifications.csv` and `word_probabilities.csv` — recorded experimental outputs used for the study.
+- `labeled_results.csv`, `diagnostic_results.csv`, `word_ratios.csv`, `figure_word_posteriors.csv`, `figure_repeat.csv` — derived data assets used by the LaTeX document.
+- `limitation_probes.csv` — five separate, **unlabeled**, constructed language/obfuscation examples, not part of the main 13-case experiment.
+- `regenerate_assets.py` — regenerates the five derived CSV assets from the saved `classifications.csv` and `word_probabilities.csv` files. This **does not** retrain or rerun the classifier.
 
-## Reproduce
+## Rebuild the document
 
-1. From the GitHub repository root, run `cd paper`, then `python regenerate_assets.py` (or `py -3 regenerate_assets.py` on Windows).
-2. Upload the `.tex` and all seven `.csv` files together to Overleaf, with the main document set to `COSC573_NaiveBayes_Paper.tex`. Compile using **pdfLaTeX** twice.
-3. The LaTeX source draws the colored plots from the CSVs with PGFPlots, formats the result tables from CSVs with PGFPlotstable, and draws the flow diagram as vector TikZ. No screenshot or external proprietary plotting program is required.
-4. To rerun the underlying classifier and refresh the raw CSV results, run `python run_experiments.py` from the repository's `SpamHam/` folder, then copy `SpamHam/experiment_results/classifications.csv` and `SpamHam/experiment_results/word_probabilities.csv` into this `paper/` folder, run the regeneration script and recompile the manuscript. The supplied instructor tests can be rerun with `python -m testrunner` from `SpamHam/`.
+From the repository root:
 
-**Interpretation:** Only two provided emails have ground-truth labels; the remaining eleven cases are diagnostics rather than an independent accuracy benchmark. Regeneration of visual assets from saved CSVs does not demonstrate independent retraining or new model validation.
+```powershell
+cd paper
+python regenerate_assets.py
+pdflatex -interaction=nonstopmode -halt-on-error COSC573_NaiveBayes_Paper.tex
+pdflatex -interaction=nonstopmode -halt-on-error COSC573_NaiveBayes_Paper.tex
+```
 
-## December 2026 verification revision
+The PDF build requires a working pdfLaTeX installation with the packages specified in the `.tex` preamble. Alternatively, upload the `.tex` file and **all seven CSV files** to Overleaf and compile with pdfLaTeX twice. The figure and table data assets must be alongside the `.tex` file. If MiKTeX creates `.aux`, `.log`, or `.out` files, they are temporary compiler outputs, not research deliverables.
 
-The updated classifier normalizes incoming tokens, ignores words absent from both dictionaries, reports spam-favoring log-odds and recognized-token coverage, and includes an explicitly optional add-one sensitivity comparison. The default classifier retains the assignment epsilon floor (1e-5). The corrected experiments show `Free` and `free!` behave like `free`. The revised charts and paper CSVs were regenerated using the updated classifier.
+To rerun the underlying thirteen-case experiment first, go to `SpamHam/` and execute `python run_experiments.py`. To then update the paper's saved source results, copy the generated `classifications.csv` and `word_probabilities.csv` from `SpamHam/experiment_results/` into this `paper/` folder before invoking `regenerate_assets.py`.
 
-## December 2, 2026 final review
+## Interpretation
 
-The paper now includes Section 7.5 on model/data limitations, removes an obsolete test-timing sentence and an outdated caching suggestion, and corrects the figure caption and course-text epsilon attribution. The PDF grew to nine pages due to the additional limitations subsection.
+The paper's experiment contains **two instructor-provided labeled examples and eleven controlled diagnostics**. Only the first two are ground-truth-labeled. The five separate limitation probes are also constructed and unlabeled. The study therefore does not claim generalization accuracy on an independent test set. The paper retains Section 7.5 on linguistic/vocabulary and feature/adaptation limitations.
 
-## Final December 2, 2026 layout update
-
-Table 3 begins on the page immediately after Section 6.2; Section 6.3 follows Table 3. Section 7.5 now separates linguistic/vocabulary limitations from feature-coverage/adaptation limitations. The compiled paper remains nine pages.
-
-## December 2026 reproducibility corrections
-
-- The main experiment contains 2 labeled examples and 11 controlled diagnostics (13 cases). The additional five language/obfuscation limitation probes are generated separately into `SpamHam/experiment_results/limitation_probes.csv`, copied into this folder as `limitation_probes.csv`. They are unlabeled and **not** an accuracy sample.
-- `python run_experiments.py` from `SpamHam/` regenerates all recorded experiment CSVs; `python regenerate_assets.py` from `paper/` regenerates Tables 2–4 and charts, displaying compact numerical values while retaining full precision in the recorded sources.
-- Table 4 now shows both q_S(w) and q_H(w) so reported ratios can be audited.
-- Section 6.3 keeps its explanation next to Table 4, following Table 3 and Figure 3. The paper is nine pages.
-- The running header intentionally remains **Preprint**.
+For implementation details and execution commands, see the [main README](../README.md) and [`SpamHam/README.md`](../SpamHam/README.md).

@@ -1,37 +1,34 @@
-COSC 573 Naive Bayes paper — updated LaTeX source package
+COSC 573 — Research paper build instructions
 
-Main source: COSC573_NaiveBayes_Paper.tex
-Output: COSC573_NaiveBayes_Paper.pdf
-Style: adapted from the author's COSC 750 single-column arXiv-like preprint, with 11 pt type, 1-inch margins, numbered sections, numbered equations, booktabs tables, and vector TikZ/PGFPlots figures.
+Main LaTeX document: COSC573_NaiveBayes_Paper.tex
+PDF output: COSC573_NaiveBayes_Paper.pdf
+Format: nine-page, 11-point, letter-paper, single-column manuscript with 1-inch margins, numbered sections and equations. The "Preprint" running header is intentional.
 
-Authors in title block:
-Sola Famakin; Ngulefeh Fuanyi; Nimi Kenanagha (alphabetical by surname; no email shown)
+Authors:
+Sola Famakin; Ngulefeh Fuanyi; Nimi Kenanagha
+Bowie State University — Department of Computer Science — COSC 573, Fall 2026
 
-Compile in Overleaf:
-1. Upload every file in this source package.
-2. Set the compiler to pdfLaTeX.
-3. Recompile twice for references and page counts.
+LOCAL BUILD (from paper/):
+1. python regenerate_assets.py
+2. pdflatex -interaction=nonstopmode -halt-on-error COSC573_NaiveBayes_Paper.tex
+3. pdflatex -interaction=nonstopmode -halt-on-error COSC573_NaiveBayes_Paper.tex
 
-Reproducible experimental assets:
-- classifications.csv                raw recorded experiment outcomes
-- word_probabilities.csv            raw selected word-probability output
-- labeled_results.csv               derived CSV for the instructor-test table
-- diagnostic_results.csv            derived CSV for the diagnostic table
-- word_ratios.csv                   derived CSV for the likelihood-ratio table
-- figure_word_posteriors.csv        derived CSV for the single-word bar chart
-- figure_repeat.csv                 derived CSV for the repetition/mixed-evidence chart
+OVERLEAF:
+1. Upload the .tex file and all seven CSV files in paper/.
+2. Choose pdfLaTeX as the compiler.
+3. Recompile twice to resolve references and page counts.
 
-Important note:
-All figures and experimental tables in the paper regenerate from the bundled CSV files. The workflow diagram is a vector TikZ figure authored in the paper source. The bundled CSV files preserve the recorded COSC 573 experiment results; regenerating the PDF reproduces the paper's tables and figures without re-running the classifier.
+FILES:
+- classifications.csv, word_probabilities.csv: recorded study outputs
+- labeled_results.csv, diagnostic_results.csv, word_ratios.csv: derived table data
+- figure_word_posteriors.csv, figure_repeat.csv: derived plot data
+- limitation_probes.csv: five separate, unlabeled limitation examples
+- regenerate_assets.py: recreates five derived CSV data assets from the two recorded input CSVs; does not rerun or retrain the model
 
-The two instructor messages are the only labeled examples. All other experiments are controlled diagnostics, not an accuracy benchmark.
+For fresh experimental outputs:
+Run python run_experiments.py from SpamHam/, then copy its newly written classifications.csv and word_probabilities.csv from SpamHam/experiment_results/ to paper/, regenerate derived assets, and recompile.
 
-Note: unlike the COSC 750 paper, COSC 573 has no Stage 4 sections or instructor-specific arXiv mandate; this package only matches that visual style.
+Interpretation:
+The main experiment comprises two instructor-labeled examples and eleven additional controlled diagnostics. The five separate limitation probes are not an accuracy benchmark. Do not interpret these cases as independent evidence of real-world precision, recall, or F1.
 
-Revised December 2026: token normalization, unseen-both filtering, log-odds and coverage, and OOV-aware add-one sensitivity are now documented; the original floor remains the default.
-
-Final review: the PDF is nine pages after adding the missing model and data limitations. The implementation and classifier results are unchanged.
-
-Final Section 7.5 edit: two focused paragraphs; Table 3 next-page layout maintained. Nine-page PDF.
-
-Final review: 5 separate limitation-probe results, ratio table with both class likelihoods, shortened displayed values, corrected Eq. reference and Section 6.3 placement.
+Generated .aux, .log, .out files are temporary compiler outputs and should not be committed.
