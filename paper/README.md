@@ -1,11 +1,11 @@
 # COSC 573 research paper and reproducible figures
 
-This folder holds the final eight-page, single-column LaTeX research paper and the saved numerical data used in its experimental figures and tables. The paper uses numbered equations, colored vector TikZ/PGFPlots figures, and booktabs/PGFPlotstable tables. Page numbers are shown as `1, 2, ...`.
+This folder holds the revised nine-page, single-column LaTeX research paper and the saved numerical data used in its experimental figures and tables. The paper uses numbered equations, colored vector TikZ/PGFPlots figures, and booktabs/PGFPlotstable tables. Page numbers are shown as `1, 2, ...`.
 
 ## Files
 
 - `COSC573_NaiveBayes_Paper.tex` — editable manuscript source; authors listed alphabetically by surname.
-- `COSC573_NaiveBayes_Paper.pdf` — compiled eight-page paper.
+- `COSC573_NaiveBayes_Paper.pdf` — compiled nine-page paper.
 - `classifications.csv`, `word_probabilities.csv` — revised recorded model outputs.
 - `regenerate_assets.py` — rebuilds the *five* derived CSV tables/plots below.
 - `labeled_results.csv`, `diagnostic_results.csv`, `word_ratios.csv` — automatically derived table inputs.
@@ -23,3 +23,19 @@ This folder holds the final eight-page, single-column LaTeX research paper and t
 ## December 2026 verification revision
 
 The updated classifier normalizes incoming tokens, ignores words absent from both dictionaries, reports spam-favoring log-odds and recognized-token coverage, and includes an explicitly optional add-one sensitivity comparison. The default classifier retains the assignment epsilon floor (1e-5). The corrected experiments show `Free` and `free!` behave like `free`. The revised charts and paper CSVs were regenerated using the updated classifier.
+
+## December 2, 2026 final review
+
+The paper now includes Section 7.5 on model/data limitations, removes an obsolete test-timing sentence and an outdated caching suggestion, and corrects the figure caption and course-text epsilon attribution. The PDF grew to nine pages due to the additional limitations subsection.
+
+## Final December 2, 2026 layout update
+
+Table 3 begins on the page immediately after Section 6.2; Section 6.3 follows Table 3. Section 7.5 now separates linguistic/vocabulary limitations from feature-coverage/adaptation limitations. The compiled paper remains nine pages.
+
+## December 2026 reproducibility corrections
+
+- The main experiment contains 2 labeled examples and 11 controlled diagnostics (13 cases). The additional five language/obfuscation limitation probes are generated separately into `SpamHam/experiment_results/limitation_probes.csv`, copied into this folder as `limitation_probes.csv`. They are unlabeled and **not** an accuracy sample.
+- `python run_experiments.py` from `SpamHam/` regenerates all recorded experiment CSVs; `python regenerate_assets.py` from `paper/` regenerates Tables 2–4 and charts, displaying compact numerical values while retaining full precision in the recorded sources.
+- Table 4 now shows both q_S(w) and q_H(w) so reported ratios can be audited.
+- Section 6.3 keeps its explanation next to Table 4, following Table 3 and Figure 3. The paper is nine pages.
+- The running header intentionally remains **Preprint**.

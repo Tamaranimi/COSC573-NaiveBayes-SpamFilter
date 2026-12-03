@@ -28,5 +28,10 @@ The two instructor messages are the only labeled examples. All other experiments
 
 Note: unlike the COSC 750 paper, COSC 573 has no Stage 4 sections or instructor-specific arXiv mandate; this package only matches that visual style.
 
-Note: This package only matches that visual style.
 Revised December 2026: token normalization, unseen-both filtering, log-odds and coverage, and OOV-aware add-one sensitivity are now documented; the original floor remains the default.
+
+Final review: the PDF is nine pages after adding the missing model and data limitations. The implementation and classifier results are unchanged.
+
+Final Section 7.5 edit: two focused paragraphs; Table 3 next-page layout maintained. Nine-page PDF.
+
+Final review: 5 separate limitation-probe results, ratio table with both class likelihoods, shortened displayed values, corrected Eq. reference and Section 6.3 placement.

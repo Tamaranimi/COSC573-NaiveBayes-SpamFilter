@@ -1,0 +1,6 @@
+case,input_text,tokens,recognized_tokens,log_odds_spam_vs_ham,spam_probability,predicted_label,group
+negation_not_free,not free,2,1,1.705075304304902,0.8461964369830097,spam,unlabeled limitation probe
+negation_never_free,never free,2,2,2.0615965754727608,0.8871141540428467,spam,unlabeled limitation probe
+corpus_subscribe_quickly,subscribe quickly,2,2,-0.29344458093014936,0.42716078654002665,ham,unlabeled limitation probe
+obfuscated_fr3e_money,fr3e money,2,1,2.2710643462366544,0.9064520798703553,spam,unlabeled limitation probe
+obfuscated_spaced_free,f r e e,4,0,0.0,0.5,tie (0.5),unlabeled limitation probe

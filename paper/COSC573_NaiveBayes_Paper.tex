@@ -8,7 +8,7 @@
 \usepackage{graphicx,tikz,pgfplots,pgfplotstable,xcolor}
 \usetikzlibrary{arrows.meta,positioning,shapes.geometric}
 \pgfplotsset{compat=1.18}
-\usepackage{microtype,caption,fancyhdr,lastpage,enumitem}
+\usepackage{microtype,caption,fancyhdr,lastpage,enumitem,float}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
 \setlength{\headheight}{14pt}
@@ -41,7 +41,7 @@
 \begin{document}
 \maketitle\thispagestyle{fancy}
 \begin{abstract}
-Spam filtering is a probabilistic text-classification task in which individual tokens provide uncertain evidence about a message's class. This work implements a two-class multinomial Naive Bayes filter in Python from the supplied SpamHam educational starter package. The revised implementation normalizes incoming tokens, skips tokens unseen in both dictionaries, and uses 6,245 spam vocabulary entries (75,268 token occurrences) and 16,207 ham entries (290,673 token occurrences), equal class priors, a fixed $10^{-5}$ likelihood floor, and log-domain inference. We evaluate the two instructor-provided labeled messages and 11 additional controlled diagnostics that probe individual word signals, conflicting evidence, repetition, normalization behavior and numerical stability. Both prescribed tests pass: the supplied spam message yields a reported posterior of 1.0 (rounded to machine precision), while the ham example yields $3.64\times10^{-46}$. The diagnostic cases illustrate evidence accumulation and verify case/punctuation normalization. A separate sensitivity check shows why naive add-one smoothing can reverse the ham prediction unless tokens absent from both dictionaries are ignored. This establishes functionality on two supplied examples, not population-level performance. Log-odds and recognized-token coverage make extreme probabilities easier to interpret.
+Spam filtering is a probabilistic text-classification task in which individual tokens provide uncertain evidence about a message's class. This work implements a two-class multinomial Naive Bayes filter in Python from the supplied SpamHam educational starter package. The revised implementation normalizes incoming tokens, skips tokens unseen in both dictionaries, and uses 6,245 spam vocabulary entries (75,268 token occurrences) and 16,207 ham entries (290,673 token occurrences), equal class priors, a fixed $10^{-5}$ likelihood floor, and log-domain inference. We evaluate the two instructor-provided labeled messages and 11 additional controlled diagnostics that probe individual word signals, conflicting evidence, repetition, normalization behavior and numerical stability. Both prescribed tests pass: the supplied spam message yields a reported posterior of 1.0 (rounded to machine precision), while the ham example yields $3.64\times10^{-46}$. The diagnostic cases illustrate evidence accumulation and verify case/punctuation normalization. A separate sensitivity check shows why naive add-one smoothing can reverse the ham prediction unless tokens absent from both dictionaries are ignored. These observations establish functionality on two supplied examples, not population-level performance. Log-odds and recognized-token coverage make extreme probabilities easier to interpret.
 \end{abstract}
 \noindent\textbf{Keywords:} naive Bayes; spam detection; text classification; probabilistic reasoning; reproducible experiments; log-likelihood.
 
@@ -74,7 +74,7 @@ Provided example & \texttt{spamesim.txt} & \texttt{hamesim.txt}\\
 Whitespace-separated example tokens & 140 & 232\\\bottomrule
 \end{tabular}
 \end{table}
-The template's \texttt{get\_occurrences} reads \texttt{count word} pairs into Python dictionaries. The \texttt{get\_words} routine initially splits on whitespace; \texttt{normalize\_word} then lowercases and removes non-alphanumeric characters from each token. The supplied count-file vocabulary contains only lowercase letters and digits. Empty normalized tokens and tokens found in neither class dictionary are ignored. The completed \texttt{SpamHam.evaluate(words)} method returns a floating-point posterior probability, as required by \texttt{test/test\_main.py}. The evaluator preserves the assignment-compatible \texttt{evaluate(words)} entry point and adds \texttt{evaluate\_details(words)} to expose log-odds and token coverage. The experiment runner records the revised diagnostic outputs.
+The template's \texttt{get\_occurrences} reads \texttt{count word} pairs into Python dictionaries. The \texttt{get\_words} routine initially splits on whitespace; \texttt{normalize\_word} then lowercases and removes non-alphanumeric characters from each token. The supplied count-file vocabulary contains only lowercase letters and digits. Empty normalized tokens and tokens found in neither class dictionary are ignored. The completed \texttt{SpamHam.evaluate(words)} method returns a floating-point posterior probability, as required by \texttt{test/test\_main.py}. The evaluator preserves the assignment-compatible \texttt{evaluate(words)} entry point and adds \texttt{evaluate\_details(words)} to expose log-odds and token coverage. The experiment runner records the revised diagnostic outputs. Five additional, separately recorded unlabeled limitation probes appear in \texttt{limitation\_probes.csv}; they are not part of the original 13-case set.
 
 \subsection{Processing pipeline}
 The supplied word-count files are loaded once and their totals cached. Each incoming message is normalized to the supplied dictionary format; recognized tokens contribute class log-likelihoods, followed by a stable posterior and threshold decision.
@@ -92,7 +92,7 @@ The supplied word-count files are loaded once and their totals cached. Each inco
 \draw[->,thick,prGreen!70!black] (message.east)--(score.west);
 \draw[->,thick,prPurple!80!black] (score.east)--(post.west);
 \end{tikzpicture}}
-\caption{Implemented inference pipeline. Arrows connect node boundaries and do not cross the threshold-decision label. The word-count data are supplied; individual raw training emails are not available.}\label{fig:pipeline}
+\caption{Implemented inference pipeline. The word-count data are supplied; individual raw training emails are not available.}\label{fig:pipeline}
 \end{figure}
 
 \section{Mathematical Methodology}
@@ -109,15 +109,15 @@ Let $c_C(w)$ be the occurrence count of word $w$ in class $C$ and $N_C=\sum_{w}c
 \widehat P(w\mid C)=\frac{c_C(w)}{N_C},\quad C\in\{S,H\}.
 \end{equation}
 For \texttt{free} the supplied counts are 624 (spam) and 438 (ham), giving
-\begin{align}\label{eq:free}
+\begin{align}\label{eq:free_spam}
 \widehat P(\texttt{free}\mid S)&=624/75268=0.00829038,\\
-\widehat P(\texttt{free}\mid H)&=438/290673=0.00150685.
+\label{eq:free_ham}\widehat P(\texttt{free}\mid H)&=438/290673=0.00150685.
 \end{align}
 The template defines $\epsilon=10^{-5}$. The implementation uses
 \begin{equation}\label{eq:floor}
 q_C(w)=\max\{\widehat P(w\mid C),\epsilon\}.
 \end{equation}
-This floor prevents undefined $\log 0$ and is \emph{not} normalized Laplace smoothing. The exercise uses $\epsilon=10^{-5}$; at $10^{-6}$ the supplied ham example changes from roughly $-105$ to $-212$ spam-favoring log-odds, illustrating floor sensitivity. Among the ham vocabulary, 4,548 words occur exactly twice; 4,231 of those are absent from spam. At the larger floor, such very rare words can contribute little or no evidence when both class likelihoods are floored, creating a slight asymmetry.
+This floor prevents undefined $\log 0$ and is \emph{not} normalized Laplace smoothing. The exercise uses $\epsilon=10^{-5}$; at $10^{-6}$ the ham-favoring log-odds strengthen from $-104.6$ to approximately $-211.7$, illustrating floor sensitivity. Among the ham vocabulary, 4,548 words occur exactly twice; 4,231 of those are absent from spam. At the larger floor, such very rare words can contribute little or no evidence when both class likelihoods are floored, creating a slight asymmetry.
 
 \subsection{Multinomial assumption and log-domain inference}
 Assuming token occurrences are conditionally independent given the class, and ignoring a class-independent multinomial coefficient, the class score for message $m$ is proportional to
@@ -140,7 +140,7 @@ For a message consisting only of the token \texttt{free},
 P(S\mid \texttt{free})=
 \frac{q_S(\texttt{free})P(S)}{q_S(\texttt{free})P(S)+q_H(\texttt{free})P(H)}.
 \end{equation}
-Using the values in Eq.~\eqref{eq:free} and equal priors,
+Using the two likelihoods in Eqs.~\eqref{eq:free_spam}--\eqref{eq:free_ham} and equal priors,
 \begin{equation}\label{eq:singlefree2}
 P(S\mid \texttt{free})=
 \frac{0.00829038\cdot 0.5}{0.00829038\cdot 0.5+0.00150685\cdot 0.5}
@@ -149,17 +149,19 @@ P(S\mid \texttt{free})=
 The resulting $84.62\%$ is the posterior for that one-token input \emph{under the specified model}, not the unconditional probability that any message containing the word is spam. For $k$ copies of the same token, posterior odds scale as $\{q_S(w)/q_H(w)\}^{k}$, explaining why repeated \texttt{free} tokens strengthen the spam prediction.
 
 \section{Experiment Protocol and Reproducibility}
-Experiments use the supplied dictionaries, revised input normalization, and the original $10^{-5}$ scoring floor. The complete protocol comprises two labeled example messages and 11 hand-constructed diagnostic cases, with normalization enabled. The latter test the mapping from inputs to posterior probabilities; they are not statistically representative of authentic messages. The auxiliary script \texttt{run\_experiments.py} records cases, token counts, recognized-token counts, spam-favoring log-odds, returned probabilities, predicted labels and any provided ground-truth labels in \texttt{experiment\_results/classifications.csv}; a second CSV records selected class counts and raw/floored word likelihoods.
+Experiments use the supplied dictionaries, revised input normalization, and the original $10^{-5}$ scoring floor. The main protocol comprises two labeled example messages and 11 hand-constructed diagnostic cases, with normalization enabled; five additional limitation probes are reported separately. The latter test the mapping from inputs to posterior probabilities; they are not statistically representative of authentic messages. The auxiliary script \texttt{run\_experiments.py} records cases, token counts, recognized-token counts, spam-favoring log-odds, returned probabilities, predicted labels and any provided ground-truth labels in \texttt{experiment\_results/classifications.csv}; a second CSV records selected class counts and raw/floored word likelihoods.
 
-All experimental figures and result tables in this manuscript are \emph{regenerable} from the CSV files bundled in the source package. The Overleaf source includes the raw experimental CSVs (\texttt{classifications.csv} and \texttt{word\_probabilities.csv}) together with small derived CSVs for plot-ready summaries. The PDF figures are therefore rebuildable without re-running model training. Recompiling the manuscript reproduces the visualizations from saved outputs; this is not independent verification of the original experiments. The 11 additional cases remain controlled diagnostics rather than labeled performance measurements.
+All experimental figures and result tables in this manuscript are \emph{regenerable} from the CSV files bundled in the source package. The Overleaf source includes the raw experimental CSVs (\texttt{classifications.csv} and \texttt{word\_probabilities.csv}) together with small derived CSVs for plot-ready summaries. The PDF figures are therefore rebuildable without re-running the classifier. Recompiling the manuscript reproduces the visualizations from saved outputs; this is not independent verification of the original experiments. The 11 additional cases remain controlled diagnostics rather than labeled performance measurements; the five further limitation probes are preserved separately in \texttt{limitation\_probes.csv}.
 
 \noindent\textbf{Reproduction commands} (run in the repository's \texttt{SpamHam} subfolder):
 \begin{verbatim}
-python3 src/main.py
-python3 run_experiments.py
-python3 -m testrunner
+python src/main.py
+python src/live_demo.py
+python -m testrunner
+python -m unittest discover -s verification_tests
+# Optional: python run_experiments.py
 \end{verbatim}
-The revised implementation passes the instructor's two supplied automated tests (verified with Python 3 in the reproduction package). This is a test-suite execution time, \emph{not} a benchmark of prediction latency; timing includes test-runner overhead. The GitHub repository is \url{https://github.com/Tamaranimi/COSC573-NaiveBayes-SpamFilter}.
+The revised implementation passes the instructor's two supplied automated tests (verified with Python 3 in the reproduction package). The GitHub repository is \url{https://github.com/Tamaranimi/COSC573-NaiveBayes-SpamFilter}.
 
 \section{Experimental Results}
 \subsection{Instructor-labeled example messages}
@@ -182,9 +184,11 @@ every last row/.style={after row=\bottomrule}
 Both instructor tests pass (2/2). Under the default floor, the spam example has spam-favoring log-odds $+59.318$ with 75/140 recognized tokens; the ham example has log-odds $-104.626$ with 125/232 recognized tokens. Thus the rounded spam posterior of 1.0 corresponds to odds $e^{59.318}\approx 5.8\times 10^{25}:1$, not absolute certainty. These two cases do not estimate population-level precision or recall.
 
 \subsection{Diagnostic inputs}
-\begin{table}[ht]
+Table~\ref{tab:diagnostics} reports posterior probabilities for eleven constructed diagnostic inputs, including normalization, repetition and unknown-word cases.
+\clearpage
+\begin{table}[H]
 \centering
-\caption{Observed controlled diagnostics, regenerated from \texttt{diagnostic\_results.csv}. These are diagnostic decisions.}\label{tab:diagnostics}
+\caption{Posteriors for 11 constructed diagnostic probes, not labeled evaluation; regenerated from \texttt{diagnostic\_results.csv}.}\label{tab:diagnostics}
 \scriptsize
 \pgfplotstabletypeset[
 col sep=comma,
@@ -226,7 +230,8 @@ enlarge y limits=.18]
 \end{figure}
 
 \subsection{Effect of combining and repeating evidence}
-\begin{figure}[ht]
+\noindent Combining a spam-associated word with a ham-associated word moderates the posterior, while repeating a spam-associated word strengthens the evidence. Figure~\ref{fig:repeat} illustrates these contrasting effects; Table~\ref{tab:ratios} supplies the corresponding class-conditional likelihoods and ratios.\par
+\begin{figure}[H]
 \centering
 \begin{tikzpicture}
 \begin{axis}[
@@ -249,30 +254,31 @@ grid style={gray!15}]
 \caption{Contrasting controlled cases: adding \texttt{linux} moderates the spam evidence from \texttt{free}, while repeating \texttt{free} five times strengthens it. The plot regenerates from \texttt{figure\_repeat.csv}.}\label{fig:repeat}
 \end{figure}
 
-\begin{table}[ht]
+\begin{table}[H]
 \centering
 \caption{Illustrative token counts and likelihood ratios, regenerated from \texttt{word\_ratios.csv}. Ratios are based on raw likelihoods where they exceed the fixed floor.}\label{tab:ratios}
 \pgfplotstabletypeset[
 col sep=comma,
 string type,
-columns={token,spam_count,ham_count,q_spam,ratio},
+columns={token,spam_count,ham_count,q_spam,q_ham,ratio},
 columns/token/.style={column name=Token,column type=l},
 columns/spam_count/.style={column name=Spam count,column type=r},
 columns/ham_count/.style={column name=Ham count,column type=r},
 columns/q_spam/.style={column name=$q_S(w)$,column type=r},
+columns/q_ham/.style={column name=$q_H(w)$,column type=r},
 columns/ratio/.style={column name=$q_S(w)/q_H(w)$,column type=r},
 every head row/.style={before row=\toprule,after row=\midrule},
 every last row/.style={after row=\bottomrule}
 ]{\ratiotable}
 \end{table}
-The relative-frequency ratios explain the single-token posteriors: $P(S\mid w)=r/(1+r)$ for $r=q_S(w)/q_H(w)$ with equal priors. Figure~\ref{fig:repeat} and Table~\ref{tab:diagnostics} demonstrate how evidence accumulates with repetition. After implementing normalization, \texttt{Free} and \texttt{free!} both map to \texttt{free} and yield $0.846196$ rather than $0.5$. This matches the actual training vocabulary and leaves both instructor sample classifications unchanged. Long repetition of an unseen token also returns 0.5 without numerical failure; this is a \emph{stability} test rather than a speed test.
+\noindent\textbf{Interpretation.} With equal priors, the one-token spam posterior is $P(S\mid w)=r/(1+r)$ for $r=q_S(w)/q_H(w)$. The two likelihood columns in Table~\ref{tab:ratios} make this ratio directly checkable. Figure~\ref{fig:repeat} shows that adding \texttt{linux} moderates evidence from \texttt{free}, whereas five occurrences of \texttt{free} strengthen it. Normalization maps \texttt{Free} and \texttt{free!} to \texttt{free}, yielding $0.846196$ instead of $0.5$. Repeated unseen tokens return $0.5$ without numerical failure; that is a stability probe, not a speed benchmark.\par
 
 \section{Discussion and Threats to Validity}
 \subsection{What the experiments support}
 RQ1 is answered positively for the provided interface: the classifier produces the expected extreme spam and ham posteriors, and both instructor tests pass. For RQ2, the individual-word and combined-word results exhibit the direction predicted by likelihood ratios; repeating \texttt{free} compounds evidence in the multinomial model. For RQ3, normalization resolves the demonstrated case/punctuation mismatch, while skipping unseen-both tokens prevents them from skewing a Laplace comparison. The log-domain computation remains finite for the 1,000-token unseen-string check.
 
 \subsection{Interpretability versus calibrated probability}
-Scores are interpretable as outputs of the specified probabilistic model, but not necessarily calibrated probabilities for incoming mail. Equal class priors may not match operational spam prevalence. The independence assumption is false for many collocations and repeated structures. The fixed floor changes the likelihood family, particularly for rare terms, and its $10^{-5}$ setting differs from a possible $10^{-6}$ illustration; no calibration analysis was performed. A reported 1.0 is a machine-precision representation of overwhelming evidence, not proof that the message \emph{cannot} be ham.
+Scores are interpretable as outputs of the specified probabilistic model, but not necessarily calibrated probabilities for incoming mail. Equal class priors may not match operational spam prevalence. The independence assumption is false for many collocations and repeated structures. The fixed floor changes the likelihood family, particularly for rare terms. The implemented likelihood floor is $10^{-5}$; a separate $10^{-6}$ sensitivity calculation illustrates the importance of floor choice. No calibration analysis was performed. A reported 1.0 is a machine-precision representation of overwhelming evidence, not proof that the message \emph{cannot} be ham.
 
 \subsection{Controlled Laplace smoothing sensitivity}
 The default floor should not be replaced by add-one smoothing without an explicit unseen-word policy. For the combined observed vocabulary $|V|=18{,}659$, the add-one estimator is $(c_C(w)+1)/(N_C+|V|)$. Because the spam denominator is $93{,}927$ and the ham denominator is $309{,}332$, each token missing from both dictionaries is spuriously $309{,}332/93{,}927\approx3.29$ times likelier under spam if still scored. The 107 missing-both tokens in the supplied ham message can overwhelm genuine ham evidence: its spam-favoring log-odds switch from $-104.626$ (original floor) to $+18.330$ (naive add-one), incorrectly classifying ham as spam. Skipping all words absent from both count dictionaries before scoring restores the add-one ham log-odds to $-109.203$; the spam message also remains correctly classified ($+57.965$). These add-one numbers are a controlled sensitivity analysis, not the default reported classifier.\par
@@ -280,13 +286,18 @@ The default floor should not be replaced by add-one smoothing without an explici
 \subsection{Internal, external and construct validity}
 The labeled evaluation comprises only two instructor-selected examples, and both may be easier than naturally occurring ambiguous mail. The 11 constructed diagnostics were chosen for mechanism inspection, not representative sampling. Source counts were preprocessed by upstream authors; the original message-level training data, message priors and preprocessing decisions are unavailable. Consequently, dataset leakage, temporal drift, false-positive harms and subgroup effects cannot be assessed. No precision/recall/confusion matrix is reported because these metrics would misleadingly treat controlled unlabeled cases as ground truth.
 
+\subsection{Model and data limitations}
+\textbf{Linguistic and vocabulary limitations.} The bag-of-words representation ignores word order and does not interpret negation: \texttt{not free} scores like \texttt{free} (0.846) because \texttt{not} is absent from the supplied counts, whereas \texttt{never free} scores 0.887 because \texttt{never} itself favors spam. Word associations also depend on the training corpus: \texttt{subscribe quickly} scores as ham (0.427) in these mailing-list-derived counts, although similar language can occur in marketing spam. Obfuscated spelling can bypass vocabulary matching: \texttt{fr3e money} scores 0.906 because only \texttt{money} is recognized, while \texttt{f r e e} scores 0.5 because none of its separate letters is recognized. These five unlabeled probes are stored with full-precision scores in \texttt{limitation\_probes.csv}, separately from the main 13 cases.
+
+\par\medskip\noindent\textbf{Feature coverage and adaptation limitations.} The classifier uses only message-body token counts; it does not evaluate sender identity, email headers, URL characteristics, or HTML structure. Its vocabulary is fixed, and the implementation does not learn from user corrections. Coverage is incomplete even for the supplied examples: only 75 of 140 spam tokens and 125 of 232 ham tokens are recognized. Predictions based on limited recognized evidence may therefore be fragile, especially for unfamiliar or changing email content.
+
 \section{Challenges, Improvements and Future Work}
 \begin{enumerate}[leftmargin=*]
 \item \textbf{Implemented input normalization:} lowercase and remove punctuation from incoming whitespace tokens, consistent with the observed training-count vocabulary. Extend this approach carefully before handling URLs, Unicode or raw message preprocessing.
 \item \textbf{Smoothing with explicit OOV policy:} a controlled add-one comparison is included, but naive add-one scoring of unseen-both words reverses the ham decision. Any future smoothing change must define the vocabulary and ignore or otherwise appropriately model truly unseen words; the current $10^{-5}$ floor remains the default.
 \item \textbf{Class priors and decision costs:} estimate priors from message counts or vary them in a prespecified sensitivity analysis. If false positives are more costly, use a threshold informed by expected costs rather than assuming 0.5 is operationally optimal.
 \item \textbf{Representative evaluation:} acquire a licensed independent set of labeled emails, preserve train/test separation, and report class-conditional confusion counts with precision, recall, F1, and uncertainty intervals. Evaluate ambiguous borderline messages and temporal changes.
-\item \textbf{Efficiency and reproducibility:} cache class totals instead of summing them on every evaluation; include a fixed environment specification, automated boundary tests, and a license/provenance audit for source corpora.
+\item \textbf{Efficiency and reproducibility:} retain the implemented class-total caching; add an environment specification, broaden automated boundary tests, and perform a license/provenance audit for source corpora.
 \end{enumerate}
 
 \section{Conclusion}
@@ -294,9 +305,9 @@ The project delivers a directly programmed Naive Bayes spam filter using supplie
 
 \begin{thebibliography}{9}
 \bibitem{russell2022} S. Russell and P. Norvig, \emph{Artificial Intelligence: A Modern Approach}, 4th ed., Global ed. Pearson, 2022. Ch.~12, Secs.~12.5--12.6.
-\bibitem{raschka2014} S. Raschka, \emph{Naive Bayes and Text Classification I: Introduction and Theory}, arXiv:1410.5329, 2014 (subsequent revisions). \url{https://arxiv.org/abs/1410.5329}.
+\bibitem{raschka2014} S. Raschka, \emph{Naive Bayes and Text Classification I: Introduction and Theory}, arXiv:1410.5329, 2014. \url{https://arxiv.org/abs/1410.5329}.
 \bibitem{sahami1998} M. Sahami, S. Dumais, D. Heckerman, and E. Horvitz, ``A Bayesian approach to filtering junk e-mail,'' \emph{AAAI Workshop on Learning for Text Categorization}, 1998. \url{https://cdn.aaai.org/Workshops/1998/WS-98-05/WS98-05-009.pdf}.
-\bibitem{assignment} \emph{Introduction to AI}, ``Naive Bayes spam filter'' assignment and \texttt{SpamHam.zip} starter package. \url{https://materiaalit.github.io/intro-to-ai/files/tests/SpamHam.zip}.
+\bibitem{assignment} University of Helsinki, Department of Computer Science, \emph{Introduction to AI} course materials, ``Naive Bayes and Spam (programming)'' assignment and \texttt{SpamHam.zip} starter package. \url{https://materiaalit.github.io/intro-to-ai/week3/}; \url{https://materiaalit.github.io/intro-to-ai/files/tests/SpamHam.zip}.
 \bibitem{spamassassin} Apache Software Foundation, ``Apache SpamAssassin.'' \url{https://spamassassin.apache.org/}.
 \end{thebibliography}
 \end{document}
