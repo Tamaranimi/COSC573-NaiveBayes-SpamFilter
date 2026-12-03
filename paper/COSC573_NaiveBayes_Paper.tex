@@ -151,7 +151,7 @@ The resulting $84.62\%$ is the posterior for that one-token input \emph{under th
 \section{Experiment Protocol and Reproducibility}
 Experiments use the supplied dictionaries, revised input normalization, and the original $10^{-5}$ scoring floor. The main protocol comprises two labeled example messages and 11 hand-constructed diagnostic cases, with normalization enabled; five additional limitation probes are reported separately. The latter test the mapping from inputs to posterior probabilities; they are not statistically representative of authentic messages. The auxiliary script \texttt{run\_experiments.py} records cases, token counts, recognized-token counts, spam-favoring log-odds, returned probabilities, predicted labels and any provided ground-truth labels in \texttt{experiment\_results/classifications.csv}; a second CSV records selected class counts and raw/floored word likelihoods.
 
-All experimental figures and result tables in this manuscript are \emph{regenerable} from the CSV files bundled in the source package. The Overleaf source includes the raw experimental CSVs (\texttt{classifications.csv} and \texttt{word\_probabilities.csv}) together with small derived CSVs for plot-ready summaries. The PDF figures are therefore rebuildable without re-running the classifier. Recompiling the manuscript reproduces the visualizations from saved outputs; this is not independent verification of the original experiments. The 11 additional cases remain controlled diagnostics rather than labeled performance measurements; the five further limitation probes are preserved separately in \texttt{limitation\_probes.csv}.
+The 11 additional cases are controlled diagnostics rather than labeled performance measurements. Five further limitation probes are evaluated separately to illustrate specific linguistic and vocabulary limitations.
 
 \noindent\textbf{Reproduction commands} (run in the repository's \texttt{SpamHam} subfolder):
 \begin{verbatim}
@@ -167,7 +167,7 @@ The revised implementation passes the instructor's two supplied automated tests 
 \subsection{Instructor-labeled example messages}
 \begin{table}[ht]
 \centering
-\caption{Observed instructor-supplied labeled tests. The displayed spam probability of 1.0 is affected by floating-point rounding; it is not logical certainty. Table regenerates from \texttt{labeled\_results.csv}.}\label{tab:labeled}
+\caption{Observed instructor-supplied labeled tests. The displayed spam probability of 1.0 is affected by floating-point rounding; it is not logical certainty.}\label{tab:labeled}
 \pgfplotstabletypeset[
 col sep=comma,
 string type,
@@ -188,7 +188,7 @@ Table~\ref{tab:diagnostics} reports posterior probabilities for eleven construct
 \clearpage
 \begin{table}[H]
 \centering
-\caption{Posteriors for 11 constructed diagnostic probes, not labeled evaluation; regenerated from \texttt{diagnostic\_results.csv}.}\label{tab:diagnostics}
+\caption{Posteriors for 11 constructed diagnostic probes, not labeled evaluation.}\label{tab:diagnostics}
 \scriptsize
 \pgfplotstabletypeset[
 col sep=comma,
@@ -226,7 +226,7 @@ enlarge y limits=.18]
 \addplot[fill=prBlue!55,draw=prBlue!90!black] table[x=spam_percent,y=word,col sep=comma] {figure_word_posteriors.csv};
 \end{axis}
 \end{tikzpicture}
-\caption{Observed posterior spam probabilities for four selected one-token inputs. The chart regenerates from \texttt{figure\_word\_posteriors.csv}.}\label{fig:words}
+\caption{Observed posterior spam probabilities for four selected one-token inputs.}\label{fig:words}
 \end{figure}
 
 \subsection{Effect of combining and repeating evidence}
@@ -251,12 +251,12 @@ grid style={gray!15}]
 \addplot[fill=prAmber!60,draw=prAmber!90!black] table[x=case_label,y=spam_percent,col sep=comma] {figure_repeat.csv};
 \end{axis}
 \end{tikzpicture}
-\caption{Contrasting controlled cases: adding \texttt{linux} moderates the spam evidence from \texttt{free}, while repeating \texttt{free} five times strengthens it. The plot regenerates from \texttt{figure\_repeat.csv}.}\label{fig:repeat}
+\caption{Contrasting controlled cases: adding \texttt{linux} moderates the spam evidence from \texttt{free}, while repeating \texttt{free} five times strengthens it.}\label{fig:repeat}
 \end{figure}
 
 \begin{table}[H]
 \centering
-\caption{Illustrative token counts and likelihood ratios, regenerated from \texttt{word\_ratios.csv}. Ratios are based on raw likelihoods where they exceed the fixed floor.}\label{tab:ratios}
+\caption{Illustrative token counts and likelihood ratios. Ratios are based on raw likelihoods where they exceed the fixed floor.}\label{tab:ratios}
 \pgfplotstabletypeset[
 col sep=comma,
 string type,
